@@ -49,7 +49,7 @@ a{color:inherit}a,button,input,textarea{font:inherit}
 .top .go{white-space:nowrap;min-height:44px;background:var(--red);color:#fff;font-weight:700;padding:8px 20px;text-decoration:none;display:flex;align-items:center}
 .top .go:hover{background:#b8001d}
 .low{position:absolute;inset:auto 0 0;padding:44px var(--g) 8px;background:linear-gradient(#00133f00,#00133fd9);color:#fff;z-index:5;font-size:13px}
-.tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.tabs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}
 .tabs a{min-height:44px;padding-top:10px;text-decoration:none;font-size:14px;line-height:1.35;font-weight:700;color:#fff}
 .tabs i{display:block;height:5px;background:#ffffff66;margin-bottom:7px;overflow:hidden}.tabs a[aria-current]{color:#ffd60a}
 .tabs i::after{content:"";display:block;height:100%;background:#ffd60a;transform:scaleX(var(--p,0));transform-origin:0 0}

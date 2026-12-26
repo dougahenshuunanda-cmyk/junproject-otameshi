@@ -13,6 +13,7 @@ const numOf = t => { let a = 0, b = CLK.length - 1; while (a < b) { const m = (a
 /* ---- 映像の中の文字：[面, 置く四角(基準のコマ), 紙の大きさ, 見える間] n はたて長の画面 ---- */
 const L = TRACK.label, box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 const ITEM = {
+  idea: { p: 'sky', w: [box(28, 34, 420, 112), 420, 112], n: [box(243, 24, 156, 112), 156, 112], t: [29, 33.5, 37.2, 40] },
   biz: { p: 'road', f: 117, w: [[[229, 206], [277, 206], [319, 320], [209, 320]], 112, 108], t: [112.9, 114.7, 115.8, 117.4] },
   car: { p: 'front', f: 227, w: [[[126, 273], [514, 273], [556, 325], [84, 325]], 290, 46], n: [[[232, 269], [366, 269], [376, 323], [222, 323]], 150, 66], t: [225.2, 226.6, 242, 245] },
   car2: { p: 'over', f: 343, w: [[[95, 222], [285, 222], [275, 320], [30, 320]], 156, 74], n: [[[176, 214], [284, 214], [272, 320], [134, 320]], 150, 122], t: [338.5, 342, 344, 347.5] },
@@ -43,10 +44,11 @@ const resize = () => {
   scale = Math.max(vw / (tall ? 270 : 640), vh / 360);
   const r = Math.min(devicePixelRatio || 1, 2, Math.max(1, 1800 / vh));
   for (const c of [film, still]) { c.width = Math.round(vw * r); c.height = Math.round(vh * r); }
+  const half = vw / scale / 2, side = Math.max(0, clamp(TRACK.left[36] + 135, half, 640 - half) - half);
   LIFT[4][1] = LIFT[5][1] = clamp((325 * scale - vh + 82) / Math.max(1, 360 * scale - vh), .2, 1); // 3番の文字が、下の再生バーのすぐ上に来る高さ
   for (const it of list) {
     const [q, w, h] = narrow && it.n || it.w, P = TRACK.plane[it.p], hold = narrow && it.nf || it.f, B = hold && back(P.H[hold - P.a]);
-    it.quad = B ? q.map(([x, y]) => mul(B, x, y).slice(0, 2)) : q;
+    it.quad = B ? q.map(([x, y]) => mul(B, x, y).slice(0, 2)) : it.p === 'sky' && !narrow ? q.map(([x, y]) => [x + side, y]) : q;
     const on = Math.hypot(q[2][0] - q[3][0], q[2][1] - q[3][1]) * scale, k = clamp(on / w * 1.1, 1, 9); it.sz = [w * k, h * k]; it.on = false;
     it.el.style.cssText = `width:${w * k}px;height:${h * k}px;font-size:${k}px`;
   }
@@ -76,7 +78,7 @@ const letters = (n, v) => {
 };
 // まだ届いていない所は、36枚ごとの絵を出しておく
 const pics = []; let picNo = -1;
-const picture = k => pics[k] ||= Object.assign(new Image(), { onload: () => { shown = -2; }, src: `media/s/${String(k).padStart(2, '0')}.webp` });
+const picture = k => pics[k] ||= Object.assign(new Image(), { onload: () => { shown = -2; }, src: `media/s/${String(k).padStart(2, '0')}.webp?20261226b` });
 const far = (a, b) => a < 0 ? 99 : Math.abs(b - TIME[want]);
 const draw = () => {
   const n = reel ? reel.near(want) : -1, k3 = quick ? quick.near() : -1, e = far(n, TIME[n]), e3 = far(k3, QT[k3]);
@@ -228,11 +230,12 @@ const choose = async () => {
 
 /* ---- 1回のスライドで、次の場面まで進んで止まる。最後の場面の次は、下のページ（会社概要・お問い合わせ）へ ---- */
 const tabs = [...$('tabs').children], quiet = matchMedia('(prefers-reduced-motion: reduce)').matches, hint = $('hint');
-const END = STOP.length - 1; let pos = 0, speed = 0, at = -1, move = null, next = 0, rest = 0, last = 0, begun = 0, seen = -1, talk = 0;
+const END = STOP.length - 1, SKY = 1, BIZ = 2, CAR = 3; let pos = 0, speed = 0, at = -1, move = null, next = 0, rest = 0, last = 0, begun = 0, seen = -1, talk = 0;
 // 進み方：すっと動き出し、元の動画と同じ速さで飛び、長めにゆっくり止まる
 const YOMU = 2.5; // YOMU：3番に着いた所（CUT）で、道路の「新車中古車販売」を読めるように止まる秒数。その後、もらった動画が始まる
-// トップから2番までの時間の配り方 [動画の秒, かける秒]：0〜.45 は町が止まっている間（写真から映像へかわる）、1.1〜1.7 は空だけの間（早く通る）。その後は元の速さ。E：動画の秒→かける秒　T：その逆
-const KNOT = [[0, 0], [.45, .6], [1.1, 1.2], [1.7, 1.45]], bend = (v, x, y) => { let i = 1; while (i < KNOT.length && KNOT[i][x] < v) i++; const a = KNOT[i - 1], b = KNOT[i]; return b ? a[y] + (v - a[x]) * (b[y] - a[y]) / (b[x] - a[x]) : v - a[x] + a[y]; };
+// SKY：青空の企業理念　BIZ：事業内容　CAR：新車中古車販売（場面の番号。0 はトップページ）
+// トップから青空（1.50秒）までの時間の配り方 [動画の秒, かける秒]：0〜.45 は町が止まっている間（写真から映像へかわる）、.45〜1.1 は空を見上げる間。1.50秒から後ろは元の速さ。ここを直したら moji/hajime.py もやり直す。E：動画の秒→かける秒　T：その逆
+const KNOT = [[0, 0], [.45, .7], [1.1, 1.5], [1.5, 2]], bend = (v, x, y) => { let i = 1; while (i < KNOT.length && KNOT[i][x] < v) i++; const a = KNOT[i - 1], b = KNOT[i]; return b ? a[y] + (v - a[x]) * (b[y] - a[y]) / (b[x] - a[x]) : v - a[x] + a[y]; };
 const E = t => bend(t, 0, 1), T = e => bend(e, 1, 0), HOME = .55; // HOME：トップの写真が、映像にかわり終わる秒
 const soft = x => x * x * x - x * x * x * x / 2;
 const way = (from, to, sec) => { // 近い時は、動き出しと止まる時間もちぢめる
@@ -243,28 +246,29 @@ const way = (from, to, sec) => { // 近い時は、動き出しと止まる時�
 
 const say = (text, ms, plain) => { clearTimeout(talk); hint.textContent = text; hint.classList.toggle('say', !!plain); hint.classList.remove('off'); if (ms) talk = setTimeout(() => hint.classList.add('off'), ms); };
 // 3番に着いた所で、道路の文字を読む間だけ止まる。その間のスライドは、すぐ次へ進める（戻るスライドは前の場面へ）
-const yomu = () => { const w = way(CUT, STOP[2]); pos = CUT; next = 0; move = { to: STOP[2], from: CUT, way: w, sec: w.sec, t: 0, turn: null, v: 0, wait: YOMU }; };
+const yomu = () => { const w = way(CUT, STOP[CAR]); pos = CUT; next = 0; move = { to: STOP[CAR], from: CUT, way: w, sec: w.sec, t: 0, turn: null, v: 0, wait: YOMU }; };
 const go = (k, sec) => {
-  const to = k === 2 && pos < CUT - .02 ? CUT : STOP[k]; // 3番へは、まず道路の文字の所まで
+  const to = k === CAR && pos < CUT - .02 ? CUT : STOP[k]; // 3番へは、まず道路の文字の所まで
   // 動いている途中で行き先が変わった時：逆向きなら先にやわらかくブレーキ(turn)、同じ向きなら今の速さのまま続ける(v)
   const run = move && Math.abs(speed) > .15, same = speed * (to - pos) > 0, turn = run && !same ? { v: speed, t: 0 } : null;
   at = k; next = 0; free = false; if (run && same) sec = Math.min(sec || way(pos, to).sec, 2.8 * Math.abs((to - pos) / speed)); // 近いのに速い時は、早めに着かせる（行きすぎて戻らないように）
   if (!sec && k === END - 1 && pos > STOP[k] + 2) sec = 1 + (pos - STOP[k]) * .45; // 作業員の顔をゆっくり見せる所も、もどる時は少し早く
-  if (!sec && k === 1 && pos > CUT) sec = .8 + (pos - STOP[1]) * .6; // もどる時は、少し早く
+  if (!sec && k === BIZ && pos > CUT) sec = .8 + (pos - STOP[BIZ]) * .6; // もどる時は、少し早く
   const w = way(pos, to, sec); move = { to, from: pos, way: w, sec: w.sec, t: 0, turn, v: run && same ? speed : 0 }; hint.classList.add('off'); if (!run) dir = Math.sign(to - pos) || dir;
   tabs.forEach((a, i) => i === k ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'));
 };
 // 場面の名前から遠くへ飛ぶ時：今の絵を上に残して、行き先の絵が出来たら、ふわっと入れかえる
-const ghost = $('ghost'); let veil = 0;
+// トップページから遠くへ飛ぶ時は、トップページをそのまま上に残して(stay)、ふわっと消す
+const ghost = $('ghost'); let veil = 0, stay = false, told = false; // told：青空に初めて着いた時の「スライドして進む」を、もう出したか
 const leap = k => {
-  const c = film.style.visibility === 'hidden' ? still : film; ghost.width = c.width; ghost.height = c.height; ghost.getContext('2d').drawImage(c, 0, 0);
-  ghost.getAnimations().forEach(a => a.cancel()); ghost.style.visibility = 'visible'; veil = performance.now();
+  for (const el of [ghost, tp]) el.getAnimations().forEach(a => a.cancel()); stay = stage.classList.contains('home'); face = ''; veil = performance.now();
+  if (stay) ghost.style.visibility = 'hidden'; else { const c = film.style.visibility === 'hidden' ? still : film; ghost.width = c.width; ghost.height = c.height; ghost.getContext('2d').drawImage(c, 0, 0); ghost.style.visibility = 'visible'; }
   go(k, 1); move = null; pos = STOP[k]; rest = performance.now();
-  if (k === 2) yomu(); // 3番へ飛ぶ時は、道路の文字から見せて、もらった動画を始めから流す
+  if (k === CAR) yomu(); // 3番へ飛ぶ時は、道路の文字から見せて、もらった動画を始めから流す
 };
 const unveil = now => {
-  if (!veil || !(reel && reel.near(want) === want && shown === want) && now - veil < 1200) return; veil = 0;
-  ghost.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: quiet ? 'none' : 'scale(1.08)' }], { duration: 480, easing: 'ease-out' }).onfinish = () => { ghost.style.visibility = 'hidden'; };
+  if (!veil || !(reel && reel.near(want) === want && shown === want) && now - veil < 1200) return; veil = 0; const el = stay ? tp : ghost; if (stay) stage.classList.remove('home');
+  el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: quiet ? 'none' : 'scale(1.08)' }], { duration: 480, easing: 'ease-out' }).onfinish = () => { if (el === ghost) ghost.style.visibility = 'hidden'; else { stay = false; face = ''; front(); } };
 };
 // 下のページとの行き来。glide：下へすべっている間と、その時のホイールの余りを数えない間
 const below = () => scrollY > 1; let glide = 0;
@@ -274,7 +278,7 @@ const slide = d => {
   if (!begun) { next = Math.max(0, d); return; } // 映像の用意ができる前のスライドは、覚えておく
   if (drag) return;
   if (move) {
-    if (move.wait > 0) { if (YOMU - move.wait < .5) return; if (d > 0) move.wait = 0; else go(1); return; } // 道路の文字を読んでいる時
+    if (move.wait > 0) { if (YOMU - move.wait < .5) return; if (d > 0) move.wait = 0; else go(BIZ); return; } // 道路の文字を読んでいる時
     if (d === (Math.sign(move.to - move.from) || 1)) { if (move.t > move.sec * .6) next = d; return; } // もうすぐ着く時のスライドは、1回だけ覚えておく
     if (move.t < .35) return;                                          // 指やホイールのはね返り
   }
@@ -284,13 +288,13 @@ const slide = d => {
 };
 
 // 止まったら、いちばん細かい1枚に、ふわっと入れかえる
-const YOMI = numOf(CUT), fine = [], fineOf = k => fine[k] ||= Object.assign(new Image(), { src: `media/s/stop${k}.webp` }); let shine = 0, base = -9;
+const YOMI = numOf(CUT), fine = [], fineOf = k => fine[k] ||= Object.assign(new Image(), { src: `media/s/stop${k}.webp?20261226b` }); let shine = 0, base = -9;
 const drawFine = (im, n, alpha) => {
   const v = view(n), g = film.getContext('2d', { alpha: false }), r = film.width / vw, w = (tall ? 270 : 640) * scale, q = im.naturalHeight / 1080; g.globalAlpha = alpha;
   tall ? g.drawImage(im, INDEX.left[n] * 2 * q, 0, 810 * q, 1080 * q, (vw - w) / 2 * r, -v.oy * r, w * r, 360 * scale * r) : g.drawImage(im, -v.ox * r, -v.oy * r, w * r, 360 * scale * r); g.globalAlpha = 1;
 };
 const polish = () => {
-  const y = move?.wait > 0; if (shown !== base) { base = shown; shine = 0; } const im = at > 0 && fineOf(y ? 'y' : at); if (at < 2) fineOf(at ? 'y' : 1); if (im && im.complete) for (const k of [at + 1, at - 1]) if (k > 0 && k <= END) fineOf(k); // となりの場面の分も、先に受け取っておく
+  const y = move?.wait > 0; if (shown !== base) { base = shown; shine = 0; } const im = at > 0 && fineOf(y ? 'y' : at); if (!at) fineOf(SKY); if (at === BIZ) fineOf('y'); if (im && im.complete) for (const k of [at + 1, at - 1]) if (k > 0 && k <= END) fineOf(k); // となりの場面の分も、先に受け取っておく
   if (move && !y || shine >= 12 || shown !== (y ? YOMI : INDEX.stop[at]) || !im?.complete || !im.naturalWidth) return;
   drawFine(im, shown, 1 / (12 - shine++));
 };
@@ -344,11 +348,14 @@ rail.addEventListener('pointerup', drop); rail.addEventListener('pointercancel',
 // 始まりの画面（会社のトップページと同じ）。進むと、文字が消えて、写真が同じ町の映像へぴったり重なりながらかわる
 const tp = $('tp'), photo = $('photo'), shade = tp.querySelector('.shade'), words = tp.querySelector('.tpin'), nav = $('tpnav'), burger = $('burger'); let face = '';
 const MATCH = { s: 1.0982, x: -94.4, y: -157.8 }; // 写真(1920×1280)を、映像(1920×1080)の町に重ねる大きさと場所（moji/top/awase.py で測った。ずれは中央で1.1ドット）
+// 映像が上を向き始めると、町が下がる [動画の秒, 下がる量(縦1080で)]（moji/top/nagare.py で測った）。写真も同じだけ下げて、かわる間に家が二重に見えないようにする
+const SAGE = [[.29, 0], [.358, 1.5], [.392, 3.1], [.425, 5.6], [.458, 8.4], [.5, 12.1], [.542, 18.7], [.575, 25.4]], sag = t => { let i = 1; while (i < SAGE.length - 1 && SAGE[i][0] < t) i++; const [a, b] = [SAGE[i - 1], SAGE[i]]; return a[1] + (b[1] - a[1]) * clamp((t - a[0]) / (b[0] - a[0]), 0, 1); };
 const front = () => {
+  if (stay) return;
   const u = clamp(pos / HOME, 0, 1), key = u + '/' + vw + '/' + vh; if (key === face) return; face = key;
   if (!photo.style.width) { photo.style.width = '1920px'; photo.style.height = '1280px'; } if (!drag) $('top').inert = $('low').inert = u < .3;
   const on = u < 1; tp.style.visibility = on ? 'visible' : 'hidden'; stage.classList.toggle('home', u < .3); if (u > 0 && nav.classList.contains('open')) menu(false); if (!on) return;
-  const s0 = Math.max(vw / 1920, vh / 1280), x0 = (vw - 1920 * s0) / 2, y0 = (vh - 1280 * s0) / 2, v = view(0), c = scale / 3, s1 = MATCH.s * c, x1 = MATCH.x * c - v.ox, y1 = MATCH.y * c - v.oy;
+  const s0 = Math.max(vw / 1920, vh / 1280), x0 = (vw - 1920 * s0) / 2, y0 = (vh - 1280 * s0) / 2, v = view(0), c = scale / 3, s1 = MATCH.s * c, x1 = MATCH.x * c - v.ox, y1 = (MATCH.y + sag(pos)) * c - v.oy;
   const r = s1 / s0, z = clamp(u / .62, 0, 1), k = r ** (z * z * (3 - 2 * z)), g = Math.abs(r - 1) > 1e-4 ? (k - 1) / (r - 1) : u; // 1つの点に向かって近づく。重なってから（.62）映像へかえるので、家が二重に見えない
   photo.style.transform = `translate(${x0 + (x1 - x0) * g}px,${y0 + (y1 - y0) * g}px) scale(${s0 * k})`;
   const fade = (a, b) => { const q = clamp((u - a) / (b - a), 0, 1); return 1 - q * q * (3 - 2 * q); }; photo.style.opacity = fade(.48, .95); shade.style.opacity = fade(0, .8); words.style.opacity = fade(0, .45);
@@ -366,8 +373,8 @@ const tick = now => {
     else if (quiet) { pos = m.to; move = null; }
     else if (m.turn) { const b = m.turn, T = .28; b.t = Math.min(T, b.t + dt); pos = clamp(m.from + b.v * (b.t - b.t * b.t / (2 * T)), 0, STOP.at(-1)); if (b.t >= T) { m.turn = null; m.from = pos; m.way = way(pos, m.to); m.sec = m.way.sec; } }
     else { if (!veil) m.t += dt; const u = Math.min(1, m.t / m.sec); pos = m.v ? m.from + (m.to - m.from) * u * u * (3 - 2 * u) + m.v * m.sec * u * (1 - u) * (1 - u) : m.way.at(m.t); if (u >= 1) { pos = m.to; move = null; } }
-    if (!move && at === 2 && pos === CUT) yomu();
-    if (!move) { rest = now; if (at === END) say('下へ進む'); }
+    if (!move && at === CAR && pos === CUT) yomu();
+    if (!move) { rest = now; if (at === END) say('下へ進む'); else if (at === SKY && !told) { told = true; say('スライドして進む'); } }
   } else if (free) { pos += (hand - pos) * (1 - Math.exp(-dt / .05)); if (Math.abs(hand - pos) < .004) pos = hand; if (!drag && pos === hand && STOP.includes(pos)) { free = false; at = STOP.indexOf(pos); rest = now; } }
   else if (begun && next && now - rest > 450) { const d = next; next = 0; slide(d); }
   speed = dt ? (pos - old) / dt : 0;
