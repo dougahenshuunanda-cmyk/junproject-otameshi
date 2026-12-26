@@ -78,7 +78,7 @@ const letters = (n, v) => {
 };
 // まだ届いていない所は、36枚ごとの絵を出しておく
 const pics = []; let picNo = -1;
-const picture = k => pics[k] ||= Object.assign(new Image(), { onload: () => { shown = -2; }, src: `media/s/${String(k).padStart(2, '0')}.webp?20261226b` });
+const picture = k => pics[k] ||= Object.assign(new Image(), { onload: () => { shown = -2; }, src: `media/s/${String(k).padStart(2, '0')}.webp?20261227a` });
 const far = (a, b) => a < 0 ? 99 : Math.abs(b - TIME[want]);
 const draw = () => {
   const n = reel ? reel.near(want) : -1, k3 = quick ? quick.near() : -1, e = far(n, TIME[n]), e3 = far(k3, QT[k3]);
@@ -288,7 +288,7 @@ const slide = d => {
 };
 
 // 止まったら、いちばん細かい1枚に、ふわっと入れかえる
-const YOMI = numOf(CUT), fine = [], fineOf = k => fine[k] ||= Object.assign(new Image(), { src: `media/s/stop${k}.webp?20261226b` }); let shine = 0, base = -9;
+const YOMI = numOf(CUT), fine = [], fineOf = k => fine[k] ||= Object.assign(new Image(), { src: `media/s/stop${k}.webp?20261227a` }); let shine = 0, base = -9;
 const drawFine = (im, n, alpha) => {
   const v = view(n), g = film.getContext('2d', { alpha: false }), r = film.width / vw, w = (tall ? 270 : 640) * scale, q = im.naturalHeight / 1080; g.globalAlpha = alpha;
   tall ? g.drawImage(im, INDEX.left[n] * 2 * q, 0, 810 * q, 1080 * q, (vw - w) / 2 * r, -v.oy * r, w * r, 360 * scale * r) : g.drawImage(im, -v.ox * r, -v.oy * r, w * r, 360 * scale * r); g.globalAlpha = 1;
@@ -314,7 +314,8 @@ const alive = dt => {
   if (mix < 1) { if (shown < 0 || !reel || reel.near(shown) !== shown) return; if (!play.off && shine >= 12) drawFine(fine[at], shown, 1); else reel.show(shown, view(shown)); }
   g.globalAlpha = mix * mix * (3 - 2 * mix); reel?.paint?.(play.cur, view(shown >= 0 ? shown : INDEX.stop[at])); g.globalAlpha = 1;
 };
-// 下の再生バー（YouTube と同じ形）。数字は、この動画の「今の秒数 / 全部の秒数」
+// 下の再生バー（YouTube と同じ形）。数字は、この動画の「今の秒数 / 全部の秒数」。ふだんは出さず、住所の後ろに ?bar を付けた時だけ出す
+stage.classList.toggle('seek', /[?&]bar\b/.test(location.search));
 let drag = null, free = false, hand = 0; // drag：つかんでいる指　free：好きな所で止めている　hand：バーで選んだ秒
 const nowT = $('now'), nameT = $('name'), knob = $('knob'), EDGE = [0, ...STOP], SPAN = STOP.map((t, k) => t - EDGE[k] || 1); let seat = [], got = -1;
 const put = (el, s) => { if (el.textContent !== s) el.textContent = s; }, left = () => !move ? 0 : move.turn ? .28 - move.turn.t + way(pos, move.to).sec : Math.max(0, move.sec - move.t);
