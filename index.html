@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja" class="one">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Junproject お試し</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230050e0' d='M0 0h32v32H0z'/%3E%3Cg fill='none' stroke-width='3.4'%3E%3Cpath stroke='%23fff' d='M17 0v16a4 4 0 0 1-7.500 1.700M21.700 0v16a8.700 8.700 0 0 1-16.300 3.700'/%3E%3Cpath stroke='%23ff1f3a' d='M26.400 0v16a13.400 13.400 0 0 1-25.200 5.600'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@500;700;800&family=Noto+Sans+JP:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main id="stage" class="home">
+ <canvas id="still" aria-hidden="true"></canvas>
+ <canvas id="film" role="img" aria-label="街の空から、中古車販売、縫製工場、港のコンテナへと進む映像"></canvas>
+ <video id="reel" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+
+ <section class="w paint" id="biz"><h2 class="f"><span>事</span><span>業</span><span>内</span><span>容</span></h2><p>輸入物販販売<br>中古車販売<br>縫製加工業務</p></section>
+ <section class="w paint" id="car"><h2>新車中古車<span class="br"></span>販売</h2></section>
+ <section class="w paint" id="car2"><p class="col"><span>注文販売</span><span>保険</span><span>鈑金塗装</span><span>整備</span><span>新車中古車販売</span></p></section>
+ <section class="w paint" id="cut"><p>截断</p></section>
+ <section class="w paint" id="sew"><h2>縫製加工業務</h2><p>世界シェアNo.1の<span class="br"></span>会社の協力工場です</p></section>
+ <section class="w navy" id="sew2"><p>縫製、截断、<span class="br"></span>製造しています</p></section>
+ <section class="w paint navy" id="imp"><h2>輸入物販<span class="br"></span>販売</h2></section>
+ <section class="w paint" id="hull"><p>物販販売、<span class="br"></span>海外で造り上げた製品を<br>輸入し国内販売</p></section>
+ <h2 class="w lab t paint" id="g0"><b>取扱いジャンル</b></h2>
+ <div class="w lab paint" id="g1"><b>日用品</b></div><div class="w lab paint" id="g2"><b>おもちゃ</b></div>
+ <div class="w lab paint navy" id="g3"><b>家具</b></div><div class="w lab paint" id="g4"><b>工具</b></div>
+ <div class="w lab paint" id="g5"><b>新車中古車</b></div><div class="w lab paint" id="g6"><b>縫製品</b></div>
+
+ 
+
+ <div id="tp"><img id="photo" src="media/top.jpg" alt="" width="1920" height="1280" fetchpriority="high"><div class="shade"></div>
+  <div class="tpin">
+   <header><h1><a href="#top" data-go="0">Junproject</a></h1><button type="button" id="burger" aria-label="メニュー" aria-expanded="false" aria-controls="tpnav"><i></i></button><nav id="tpnav" aria-label="ページの案内"><a href="#philosophy" data-go="0">企業理念</a><a href="#business" data-go="1">事業内容</a><a href="#company">会社概要</a><a href="#contact">お問い合わせ</a></nav></header>
+   <div class="vis"><h2>OUR VISION</h2><p>私たちは、これまでに無い新しいものと感動をもたらす商品を皆様に提供出来るよう新しい価値を創造し、プロジェクト発信して参ります、より良い未来を築けるよう努力して参ります</p></div>
+   <a class="cue" href="#business" data-go="1">スライドして進む</a>
+  </div>
+ </div>
+ <canvas id="ghost" aria-hidden="true"></canvas>
+ <header class="top" id="top"><a class="sign" href="#top" data-go="0"><svg viewBox="-17 -90 637 114" role="img" aria-label="Junproject"><defs><linearGradient id="mg" x2="0" y2="1"><stop stop-color="#0a7dff"/><stop offset="1" stop-color="#0036c2"/></linearGradient><clipPath id="mc"><path d="M0 0H92V106H0z"/></clipPath></defs><g transform="translate(0 -86) skewX(-9)"><g clip-path="url(#mc)"><path fill="url(#mg)" d="M0 0H92V106H0z"/><path d="M6 0V106M16 0V106M26 0V106M36 0V106M46 0V106M56 0V106M66 0V106M76 0V106M86 0V106" stroke="#fff" stroke-opacity=".12" stroke-width="3"/><g fill="none" stroke-width="9.6"><path class="j" pathLength="1" style="--i:0" d="M55 -4V55A12 12 0 0 1 31.72 59.10" stroke="#fff"/><path class="j" pathLength="1" style="--i:1" d="M68 -4V55A25 25 0 0 1 19.51 63.55" stroke="#fff"/><path class="j" pathLength="1" style="--i:2" d="M81 -4V55A38 38 0 0 1 7.29 68.00" stroke="#ff1f3a"/></g></g></g><g transform="translate(114 0) skewX(-9)"><path d="M37.5 -70V-24.5a17 17 0 0 1 -34 0M61.5 -50V-25a17.5 17.5 0 0 0 35.0 0V-50M120.5 0V-25a17.5 17.5 0 0 1 35.0 0V0M179.5 20V-25a17.5 17.5 0 1 1 17.5 17.5M238.5 0V-25a17.5 17.5 0 0 1 17.5 -17.5h4M279.0 -25a17.5 17.5 0 1 1 35.0 0a17.5 17.5 0 1 1 -35.0 0zM338.0 -50V3a10 10 0 0 1 -10 10h-5M362.0 -25H397.0a17.5 17.5 0 1 0 -7.35 14.00M451.10 -37.60a17.5 17.5 0 1 0 0 25.20M472.1 -66V-18.5a11 11 0 0 0 11 11h4M461.1 -42.5H487.1" fill="none" stroke="#fff" stroke-width="15"/><path class="dot" fill="#f0002a" d="M330.5 -73h15v15h-15z"/></g></svg></a><a class="go" href="#contact">お問い合わせ</a></header>
+ <p id="hint" class="off" role="status"></p>
+ <footer class="low" id="low">
+  <div class="rail" id="rail"><nav class="tabs" id="tabs" aria-label="映像の場面"><a href="#philosophy" data-go="0" aria-label="企業理念"><i></i><span>企業理念<small></small></span></a><a href="#business" data-go="1" aria-label="事業内容"><i></i><span>事業内容<small></small></span></a><a href="#car" data-go="2" aria-label="新車中古車販売"><i></i><span>新車中古車販売<small></small></span></a><a href="#cutting" data-go="3" aria-label="截断"><i></i><span>截断<small></small></span></a><a href="#sewing" data-go="4" aria-label="縫製加工業務"><i></i><span>縫製加工業務<small></small></span></a><a href="#making" data-go="5" aria-label="縫製・製造"><i></i><span>縫製・製造<small></small></span></a><a href="#import" data-go="6" aria-label="輸入物販販売"><i></i><span>輸入物販販売<small></small></span></a><a href="#genre" data-go="7" aria-label="取扱いジャンル"><i></i><span>取扱いジャンル<small></small></span></a></nav><b id="knob"></b><p id="tip" aria-hidden="true"></p></div>
+  <div class="under"><p id="count" aria-hidden="true"><b id="now">0.00</b> / <span id="all">0.00</span><em id="name"></em></p><p class="fine">映像はイメージです。<span>実際の人物・店舗・工場・港ではありません。</span></p></div>
+ </footer>
+</main>
+<section class="sec" id="company"><div class="in"><h2>会社概要</h2>
+  <dl>
+   <div><dt>屋号</dt><dd>Junproject</dd></div>
+   <div><dt>代表者名</dt><dd>大竹　臣夫</dd></div>
+   <div><dt>所在地</dt><dd class="adr">〒301-0831<br>茨城県龍ヶ崎市野原町84－1</dd></div>
+   <div><dt>元入金</dt><dd>300</dd></div>
+   <div><dt>TEL</dt><dd><a href="tel:0297611555">0297-61-1555</a></dd></div>
+   <div><dt>FAX</dt><dd>0297-61-1588</dd></div>
+   <div><dt>取扱いジャンル</dt><dd>日用品、おもちゃ、家具、工具、新車中古車、縫製品</dd></div>
+   <div><dt>主要取引先</dt><dd>株式会社USS<br>株式会社JU<br>株式会社SHOEl</dd></div>
+  </dl>
+ </div></section>
+ <section class="sec" id="contact"><div class="in"><div class="two">
+  <div><h2>お問い合わせ</h2>
+   <p>サービスや取り扱い商品に関するお問い合わせ、お見積もり、その他ご要望等ございましたら、お気軽にお問い合わせください。担当スタッフが迅速に対応いたします。</p>
+   <a class="tel" href="tel:0297611555">0297-61-1555</a></div>
+  <form id="form" method="post" action="mail.php">
+  <label for="f1"><span>会社名・屋号等<b class="any">任意</b></span><input id="f1" name="会社名・屋号等" autocomplete="organization"></label>
+  <label for="f2"><span>ご担当者名<b>必須</b></span><input id="f2" name="ご担当者名" autocomplete="name" required></label>
+  <label for="f3"><span>電話番号<b class="any">任意</b></span><input id="f3" type="tel" name="電話番号" autocomplete="tel"></label>
+  <label for="f4"><span>メールアドレス<b>必須</b></span><input id="f4" type="email" name="メールアドレス" autocomplete="email" required></label>
+  <label for="f5"><span>お問い合わせ内容<b>必須</b></span><textarea id="f5" name="お問い合わせ内容" required></textarea></label>
+  <input type="hidden" name="myKey" value="aW5mb0BqdW5wcm8tamFwYW4uY29t"><input type="hidden" name="myCompany" value="Junproject"><input type="hidden" name="siteUrl" value="https://junpro-japan.com/">
+  <button type="submit">確認</button>
+  <p id="note" role="status"></p>
+ </form>
+ </div></div></section>
+<footer class="end"><p>映像はイメージです。実際の人物・店舗・工場・港ではありません。</p><p><a href="privacy.html">プライバシーポリシー</a><span>© <b id="year">2026</b> Junproject</span></p></footer>
+<script src="track.js"></script>
+<script src="index.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
