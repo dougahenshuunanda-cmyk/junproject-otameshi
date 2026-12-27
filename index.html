@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230050e0' d='M0 0h32v32H0z'/%3E%3Cg fill='none' stroke-width='3.4'%3E%3Cpath stroke='%23fff' d='M17 0v16a4 4 0 0 1-7.500 1.700M21.700 0v16a8.700 8.700 0 0 1-16.300 3.700'/%3E%3Cpath stroke='%23ff1f3a' d='M26.400 0v16a13.400 13.400 0 0 1-25.200 5.600'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@500;700;800&family=Noto+Sans+JP:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="site.css?20261227a">
+<link rel="stylesheet" href="site.css?20261227c">
 </head>
 <body>
 <main id="stage" class="home">
@@ -46,8 +46,20 @@
   <div class="rail" id="rail"><nav class="tabs" id="tabs" aria-label="映像の場面"><a href="#top" data-go="0" aria-label="トップページ"><i></i><span>トップページ<small></small></span></a><a href="#philosophy" data-go="1" aria-label="企業理念"><i></i><span>企業理念<small></small></span></a><a href="#business" data-go="2" aria-label="事業内容"><i></i><span>事業内容<small></small></span></a><a href="#car" data-go="3" aria-label="新車中古車販売"><i></i><span>新車中古車販売<small></small></span></a><a href="#cutting" data-go="4" aria-label="截断"><i></i><span>截断<small></small></span></a><a href="#sewing" data-go="5" aria-label="縫製加工業務"><i></i><span>縫製加工業務<small></small></span></a><a href="#making" data-go="6" aria-label="縫製・製造"><i></i><span>縫製・製造<small></small></span></a><a href="#import" data-go="7" aria-label="輸入物販販売"><i></i><span>輸入物販販売<small></small></span></a><a href="#genre" data-go="8" aria-label="取扱いジャンル"><i></i><span>取扱いジャンル<small></small></span></a></nav><b id="knob"></b><p id="tip" aria-hidden="true"></p></div>
   <div class="under"><p id="count" aria-hidden="true"><b id="now">0.00</b> / <span id="all">0.00</span><em id="name"></em></p><p class="fine">映像はイメージです。<span>実際の人物・店舗・工場・港ではありません。</span></p></div>
  </footer>
+
+ <!-- 一本の赤い糸：映像の次に続く、会社の紹介（3D）。絵をかくのは ito.js -->
+ <div id="ito">
+  <div class="bd" id="t0"><p class="lead">事業内容</p><h2 class="big" id="t0h" data-text="一本の糸から、|はじまる。" aria-label="一本の糸から、はじまる。">一本の糸から、<br>はじまる。</h2></div>
+  <h2 class="fl" id="fl1"><a href="#ito-car" data-ito="1">新車中古車販売</a></h2><h2 class="fl" id="fl2"><a href="#ito-sew" data-ito="2">縫製加工業務</a></h2><h2 class="fl" id="fl3"><a href="#ito-import" data-ito="3">輸入物販販売</a></h2><h2 class="fl" id="fl4"><a href="#ito-genre" data-ito="4">取扱いジャンル</a></h2>
+  <p class="fl" id="gl0">日用品</p><p class="fl" id="gl1">おもちゃ</p><p class="fl" id="gl2">家具</p><p class="fl" id="gl3">工具</p><p class="fl" id="gl4">新車中古車</p><p class="fl" id="gl5">縫製品</p>
+  <div class="cap" data-on="1"><ul><li>注文販売</li><li>保険</li><li>鈑金塗装</li><li>整備</li></ul></div>
+  <div class="cap" data-on="2"><p>縫製、截断、<br class="w">製造しています</p><p>世界シェアNo.1の<br class="w">会社の協力工場です</p></div>
+  <div class="cap" data-on="3"><p>物販販売、<br class="w">海外で造り上げた製品を<br>輸入し国内販売</p></div>
+  <div class="cap mid" data-on="5"><h2>全部、一本の糸でつながっている。</h2></div>
+ </div>
 </main>
-<section class="sec" id="company"><div class="in"><h2>会社概要</h2>
+<canvas id="thread" aria-hidden="true"></canvas><div id="t0b" aria-hidden="true"><div class="bd" id="t0bi"><p class="big" id="t0u" data-text="一本の糸から、|はじまる。"></p></div></div><div id="itolb"><header class="top" id="itotop"><a class="sign" href="#top" data-go="0"><svg viewBox="-17 -90 637 114" id="itomark" role="img" aria-label="Junproject"><g transform="translate(0 -86) skewX(-9)"><g clip-path="url(#mc)"><path fill="url(#mg)" d="M0 0H92V106H0z"/><path d="M6 0V106M16 0V106M26 0V106M36 0V106M46 0V106M56 0V106M66 0V106M76 0V106M86 0V106" stroke="#fff" stroke-opacity=".12" stroke-width="3"/><g fill="none" stroke-width="9.6"><path class="j" pathLength="1" style="--i:0" d="M55 -4V55A12 12 0 0 1 31.72 59.10" stroke="#fff"/><path class="j" pathLength="1" style="--i:1" d="M68 -4V55A25 25 0 0 1 19.51 63.55" stroke="#fff"/><path class="j" pathLength="1" style="--i:2" d="M81 -4V55A38 38 0 0 1 7.29 68.00" stroke="#ff1f3a"/></g></g></g><g transform="translate(114 0) skewX(-9)"><path d="M37.5 -70V-24.5a17 17 0 0 1 -34 0M61.5 -50V-25a17.5 17.5 0 0 0 35.0 0V-50M120.5 0V-25a17.5 17.5 0 0 1 35.0 0V0M179.5 20V-25a17.5 17.5 0 1 1 17.5 17.5M238.5 0V-25a17.5 17.5 0 0 1 17.5 -17.5h4M279.0 -25a17.5 17.5 0 1 1 35.0 0a17.5 17.5 0 1 1 -35.0 0zM338.0 -50V3a10 10 0 0 1 -10 10h-5M362.0 -25H397.0a17.5 17.5 0 1 0 -7.35 14.00M451.10 -37.60a17.5 17.5 0 1 0 0 25.20M472.1 -66V-18.5a11 11 0 0 0 11 11h4M461.1 -42.5H487.1" fill="none" stroke="#00237f" stroke-width="15"/><path class="dot" fill="#f0002a" d="M330.5 -73h15v15h-15z"/></g></svg></a><a class="go" href="#contact">お問い合わせ</a></header><p class="lb" data-on="1" data-o="kuruma" data-a="[1.35,1.22,0]" data-d="[120,-150]"><span>注文販売</span></p><p class="lb" data-on="1" data-o="kuruma" data-a="[-0.4,1.52,0.2]" data-d="[-70,-95]"><span>保険</span></p><p class="lb" data-on="1" data-o="kuruma" data-a="[-0.72,0.72,0.92]" data-d="[-250,40]"><span>鈑金塗装</span></p><p class="lb" data-on="1" data-o="kuruma" data-a="[1.27,0.3,0.86]" data-d="[238,58]"><span>整備</span></p></div>
+<section class="sec" id="company"><div class="in two"><div class="hd"><h2>会社概要</h2><svg id="plate" viewBox="-17 -86 109 106" aria-hidden="true"><g transform="translate(0 -86) skewX(-9)"><g clip-path="url(#mc)"><path fill="url(#mg)" d="M0 0H92V106H0z"/><path d="M6 0V106M16 0V106M26 0V106M36 0V106M46 0V106M56 0V106M66 0V106M76 0V106M86 0V106" stroke="#fff" stroke-opacity=".12" stroke-width="3"/><g fill="none" stroke-width="9.6"><path d="M55 -4V55A12 12 0 0 1 31.72 59.10" stroke="#fff"/><path d="M68 -4V55A25 25 0 0 1 19.51 63.55" stroke="#fff"/><path class="rl" d="M81 -4V55A38 38 0 0 1 7.29 68.00" stroke="#ff1f3a"/></g></g></g></svg></div>
   <dl>
    <div><dt>屋号</dt><dd>Junproject</dd></div>
    <div><dt>代表者名</dt><dd>大竹　臣夫</dd></div>
@@ -75,8 +87,9 @@
  </form>
  </div></div></section>
 <footer class="end"><p>映像はイメージです。実際の人物・店舗・工場・港ではありません。</p><p><a href="privacy.html">プライバシーポリシー</a><span>© <b id="year">2026</b> Junproject</span></p></footer>
-<script src="track.js?20261227a"></script>
-<script src="index.js?20261227a"></script>
-<script src="site.js?20261227a"></script>
+<script src="track.js?20261227c"></script>
+<script src="index.js?20261227c"></script>
+<script src="ito.js?20261227c"></script>
+<script src="site.js?20261227c"></script>
 </body>
 </html>

@@ -16,7 +16,7 @@ const ITEM = {
   idea: { p: 'sky', w: [box(28, 34, 420, 112), 420, 112], n: [box(243, 24, 156, 112), 156, 112], t: [29, 33.5, 37.2, 40] },
   biz: { p: 'road', f: 117, w: [[[229, 206], [277, 206], [319, 320], [209, 320]], 112, 108], t: [112.9, 114.7, 115.8, 117.4] },
   car: { p: 'front', f: 227, w: [[[126, 273], [514, 273], [556, 325], [84, 325]], 290, 46], n: [[[232, 269], [366, 269], [376, 323], [222, 323]], 150, 66], t: [225.2, 226.6, 242, 245] },
-  car2: { p: 'over', f: 343, w: [[[95, 222], [285, 222], [275, 320], [30, 320]], 156, 74], n: [[[176, 214], [284, 214], [272, 320], [134, 320]], 150, 122], t: [338.5, 342, 344, 347.5] },
+  car2: { p: 'over', f: 343, w: [[[95, 222], [285, 222], [275, 320], [30, 320]], 156, 74], n: [[[288.2, 182], [394.6, 182], [435, 344], [271, 344]], 164, 185], t: [338.5, 342, 344, 347.5] },
   cut: { p: 'red', f: 456, w: [[[62, 202], [285, 244], [282, 326], [34, 296]], 206, 92], n: [[[122, 215], [262, 242], [262, 325], [110, 306]], 136, 72], t: [451, 455, 457, 460.5] },
   sew: { p: 'wall', w: [[[60, 54], [412, 63], [412, 143], [60, 143]], 352, 86], n: [[[164, 56], [316, 56], [316, 142], [164, 142]], 152, 86], nf: 513, t: [508.5, 512, 514, 517] },
   sew2: { p: 'blue', f: 543, w: [[[85, 262], [525, 262], [562, 318], [52, 318]], 384, 38], n: [[[228, 256], [360, 256], [371, 322], [219, 322]], 164, 58], t: [538.5, 542, 544, 548] },
@@ -61,7 +61,7 @@ let shown = -2, want = 0, aim = 0, dir = 1, pace = 0, reel = null, quick = null;
 const LIFT = [[0, 0], [50, 0], [100, 1], [130, 1], [215, 1], [236, 1], [280, 0], [303, 0], [330, 1], [470, 1], [500, 0], [521, 0], [534, 1], [640, 1], [695, 0], [722, 0], [745, .5], [768, .5]];
 const lift = f => { let i = 1; while (LIFT[i][0] < f) i++; const [a, p] = LIFT[i - 1], [b, q] = LIFT[i]; return p + (q - p) * (f - a) / (b - a); };
 const view = n => { // 映像の座標から画面の座標へ
-  const wide = vw / scale, c = INDEX.left[n] / 3 * 2 + 135;
+  const wide = vw / scale, c = (narrow ? INDEX.near : INDEX.left)[n] / 3 * 2 + 135;
   return { ox: (tall ? c : clamp(c, wide / 2, 640 - wide / 2)) * scale - vw / 2, oy: lift(TIME[n]) * (360 * scale - vh) };
 };
 const letters = (n, v) => {
@@ -78,7 +78,7 @@ const letters = (n, v) => {
 };
 // まだ届いていない所は、36枚ごとの絵を出しておく
 const pics = []; let picNo = -1;
-const picture = k => pics[k] ||= Object.assign(new Image(), { onload: () => { shown = -2; }, src: `media/s/${String(k).padStart(2, '0')}.webp?20261227a` });
+const picture = k => pics[k] ||= Object.assign(new Image(), { onload: () => { shown = -2; }, src: `media/s/${String(k).padStart(2, '0')}.webp?20261227c` });
 const far = (a, b) => a < 0 ? 99 : Math.abs(b - TIME[want]);
 const draw = () => {
   const n = reel ? reel.near(want) : -1, k3 = quick ? quick.near() : -1, e = far(n, TIME[n]), e3 = far(k3, QT[k3]);
@@ -275,6 +275,7 @@ const below = () => scrollY > 1; let glide = 0;
 const roll = y => { glide = performance.now(); scrollTo({ top: y, behavior: quiet ? 'auto' : 'smooth' }); };
 const slide = d => {
   if (below()) return roll(d > 0 ? stage.offsetHeight : 0);
+  if (th.at >= 0 || begun && at === END && d > 0 && !move && !free && !drag) return thSlide(d); // 映像の次は、一本の赤い糸
   if (!begun) { next = Math.max(0, d); return; } // 映像の用意ができる前のスライドは、覚えておく
   if (drag) return;
   if (move) {
@@ -283,15 +284,15 @@ const slide = d => {
     if (move.t < .35) return;                                          // 指やホイールのはね返り
   }
   const k = !free ? at + d : d > 0 ? STOP.findIndex(t => t > pos + .02) : STOP.filter(t => t < pos - .02).length - 1; if (k < 0) return; // 好きな所で止めた後は、そこから見て次（前）の場面へ
-  if (k > END) return roll(stage.offsetHeight);
+  if (k > END) return thSlide(1);
   go(k);
 };
 
 // 止まったら、いちばん細かい1枚に、ふわっと入れかえる
-const YOMI = numOf(CUT), fine = [], fineOf = k => fine[k] ||= Object.assign(new Image(), { src: `media/s/stop${k}.webp?20261227a` }); let shine = 0, base = -9;
+const YOMI = numOf(CUT), fine = [], fineOf = k => fine[k] ||= Object.assign(new Image(), { src: `media/s/stop${k}.webp?20261227c` }); let shine = 0, base = -9;
 const drawFine = (im, n, alpha) => {
   const v = view(n), g = film.getContext('2d', { alpha: false }), r = film.width / vw, w = (tall ? 270 : 640) * scale, q = im.naturalHeight / 1080; g.globalAlpha = alpha;
-  tall ? g.drawImage(im, INDEX.left[n] * 2 * q, 0, 810 * q, 1080 * q, (vw - w) / 2 * r, -v.oy * r, w * r, 360 * scale * r) : g.drawImage(im, -v.ox * r, -v.oy * r, w * r, 360 * scale * r); g.globalAlpha = 1;
+  tall ? g.drawImage(im, INDEX.near[n] * 2 * q, 0, 810 * q, 1080 * q, (vw - w) / 2 * r, -v.oy * r, w * r, 360 * scale * r) : g.drawImage(im, -v.ox * r, -v.oy * r, w * r, 360 * scale * r); g.globalAlpha = 1;
 };
 const polish = () => {
   const y = move?.wait > 0; if (shown !== base) { base = shown; shine = 0; } const im = at > 0 && fineOf(y ? 'y' : at); if (!at) fineOf(SKY); if (at === BIZ) fineOf('y'); if (im && im.complete) for (const k of [at + 1, at - 1]) if (k > 0 && k <= END) fineOf(k); // となりの場面の分も、先に受け取っておく
@@ -301,7 +302,7 @@ const polish = () => {
 // 止まっている間は、その場面の動いている映像を流す（最初と最後が止まり絵と同じなので、入る時も、くり返す時も、つなぎ目が見えない）。動き出す時は、下で進む映像へふわっと渡す
 let mix = 0, play = null, lag = 0; const FADE = .3;
 const alive = dt => {
-  const near = live && !quiet && begun && !free && !drag && at > 0 && (!move || !move.turn && left() < .5), here = near && !move && shown === INDEX.stop[at], g = film.getContext('2d', { alpha: false });
+  const near = live && th.p < -.9 && !quiet && begun && !free && !drag && at > 0 && (!move || !move.turn && left() < .5), here = near && !move && shown === INDEX.stop[at], g = film.getContext('2d', { alpha: false });
   if (near && (!play || play.off) && !(play && mix > 0) && live.can(at)) { live.start(at); play = { s: 0, cur: null, off: false, k: at, from: live }; mix = 0; } // 着く少し前から用意しておく
   if (!play) return; if (play.from !== live) { play.cur?.close(); play = null; mix = 0; shown = -2; return; } // 画面の向きが変わって、映像を取りかえた時
   if ((!near || play.k !== at) && !play.off) { play.off = true; live.stop(); } if (veil) mix = 0; // 遠くへ飛んだ時は、ghost が前の絵を持っている
@@ -364,9 +365,44 @@ const front = () => {
 const menu = open => { nav.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); };
 burger.addEventListener('click', () => menu(!nav.classList.contains('open')));
 
+/* ---- 一本の赤い糸（ito.js）。映像の最後の場面の次。1回のスライドで1場面なのは、映像と同じ ---- */
+const sheet = $('ito'), cvT = $('thread'), over = $('t0b'), tags = $('itolb'), LASTT = Ito.LAST, th = { at: -1, p: -1, m: null, v: 0, next: 0, turn: 0, spin: 0, hold: null, free: 0, mouse: [0, 0], look: [0, 0], asked: false, told: 0, slow: 0, count: 0, cut: 0 };
+const thGo = (k, sec) => {
+  const n = Math.abs(k - th.p); if (n < 1e-4) return; const back = k < th.p; let t = 0; for (let i = Math.floor(Math.min(k, th.p)); i < Math.max(k, th.p) - 1e-6; i++) t += Ito.SEC[i + 1] * Math.min(1, Math.min(i + 1, Math.max(k, th.p)) - Math.max(i, Math.min(k, th.p))); if (n > 1.2) t = 1.6 + n * .55; // 遠くへ飛ぶ時は、まとめて早く
+  th.at = k; th.next = 0; th.m = { from: th.p, to: k, t: 0, sec: sec || Math.max(.7, t * (back && n <= 1.2 ? Ito.BACK : 1)), v: th.v }; hint.classList.add('off'); stage.classList.add('th');
+};
+const thSlide = d => {
+  const m = th.m; if (m) { if (d === Math.sign(m.to - m.from)) { if (m.t > m.sec * .55) th.next = d; return; } if (m.t < .35) return; }
+  const k = th.at + d; if (k > LASTT) return roll(stage.offsetHeight); thGo(k);
+};
+const thLeave = () => { sheet.animate([{ opacity: 1 }, { opacity: 0 }], 260); cvT.classList.remove('on'); setTimeout(() => { th.at = th.p = -1; th.m = null; th.v = 0; stage.classList.remove('th'); if (Ito.ready) cvT.classList.add('on'); }, 250); }; // 左上のマークから、トップページへもどる時
+const softer = x => { const a = x * x * (3 - 2 * x); return a * .45 + x * x * x * (x * (6 * x - 15) + 10) * .55; };
+// 3Dを動かせない機械では、同じ6場面を、止まった絵で見せる
+let sheets6 = null; const stills = p => {
+  if (!sheets6 || sheets6.tall !== vh > vw) { sheets6?.forEach(i => i.remove()); sheets6 = ['一本の糸から、はじまる。', '新車中古車販売：注文販売、保険、鈑金塗装、整備', '縫製加工業務：縫製、截断、製造しています。世界シェアNo.1の会社の協力工場です', '輸入物販販売：物販販売、海外で造り上げた製品を輸入し国内販売', '取扱いジャンル：日用品、おもちゃ、家具、工具、新車中古車、縫製品', '全部、一本の糸でつながっている。'].map((alt, i) => { const e = new Image(); e.alt = alt; e.src = `ito-${i}${vh > vw ? 'n' : 'w'}.webp?20261227c`; return sheet.appendChild(e); }); sheets6.tall = vh > vw; }
+  sheets6.forEach((e, i) => { const a = clamp(p - i + 1, 0, 1); e.style.opacity = a; e.setAttribute('aria-hidden', String(Math.round(Math.max(0, p)) !== i)); });
+};
+const thTick = (dt, now) => {
+  if (!th.asked && begun && (at >= 2 || below() || th.at >= 0 || (reel?.info().got ?? 0) >= 1)) { th.asked = true; Ito.init(); } // 映像がひと通り届いてから、糸の用意をする
+  if (scrollY >= vh && th.p < LASTT) { th.at = th.p = LASTT; th.m = null; th.v = 0; stage.classList.add('th'); } // 下のページにいる間に、そのすぐ上の場面（全体）にしておく
+  const old = th.p; if (typeof Ito.hold === 'number') th.p = Ito.hold;
+  else if (th.m) { const m = th.m; if (quiet) { th.p = m.to; th.m = null; } else { if (Ito.ready || Ito.dead || m.to < 0 || th.p < 0) m.t += dt; const u = Math.min(1, m.t / m.sec), e = m.v ? 0 : 1; th.p = m.v ? m.from + (m.to - m.from) * u * u * (3 - 2 * u) + m.v * m.sec * u * (1 - u) * (1 - u) : m.from + (m.to - m.from) * softer(u); if (u >= 1) { th.p = m.to; th.m = null; } }
+    if (!th.m) { rest = now; th.v = 0; if (th.p < 0) { stage.classList.remove('th'); shown = -2; } else if (th.p === 1 && !th.told && Ito.ready) { th.told = 1; say('左右になぞると、形が回ります', 3600, true); } else if (th.p === LASTT) say('下へ進む'); } }
+  else if (th.next && now - rest > 350) { const d = th.next; th.next = 0; slide(d); }
+  if (dt) th.v = th.m ? (th.p - old) / dt : 0; const p = Ito.p = th.p, on = p > -1;
+  // 回した形は、手を離して少しすると、元の向きへ戻る
+  if (!th.hold) { th.turn += th.spin; th.spin *= Math.exp(-dt / .25); if (th.m || now - th.free > 1700) { const near = Math.round(th.turn / (2 * Math.PI)) * 2 * Math.PI; th.turn += (near - th.turn) * (1 - Math.exp(-dt / (th.m ? .16 : .55))); if (Math.abs(near - th.turn) < .001) th.turn = 0; } }
+  for (const i of [0, 1]) th.look[i] += (th.mouse[i] - th.look[i]) * (1 - Math.exp(-dt / .5));
+  if (on !== th.on) { th.on = on; sheet.style.visibility = cvT.style.visibility = tags.style.visibility = on ? 'visible' : 'hidden'; if (!on) over.style.visibility = 'hidden'; $('top').inert = on; }
+  if (!on) return; const y = Math.round((1 - softer(clamp((p + 1) / .45, 0, 1))) * vh); if (y !== th.y) { th.y = y; sheet.style.transform = cvT.style.transform = over.style.transform = tags.style.transform = y ? `translateY(${y}px)` : ''; $('itotop').style.transform = y ? `translateY(${-y}px)` : ''; }
+  const top = clamp(Math.round(scrollY), 0, Math.max(0, document.documentElement.scrollHeight - cvT.offsetHeight)), low2 = p >= LASTT ? top : 0; if (low2 !== th.low) { th.low = low2; cvT.style.transform = low2 ? `translateY(${low2}px)` : ''; } // 糸の画面は、いつも見えている所に置く
+  if (dt > .004 && dt < .05 && Ito.ready) { th.slow += dt; if (++th.count >= 45) { if (th.slow / th.count > .026 && th.cut < 4) { th.cut++; Ito.quality(.82); } th.slow = th.count = 0; } } // 重い機械では、絵の細かさを少し下げて、なめらかさを守る
+  if (Ito.dead) return stills(p);
+  if (scrollY < vh || p >= LASTT) Ito.frame(p, dt, low2, th.look, th.turn, quiet);
+};
 const tick = now => {
   requestAnimationFrame(tick);
-  const dt = Math.min(.05, (now - last) / 1000), old = pos; last = now; if (begun && !move && scrollY >= vh) return; // 映像が見えていない間は休む
+  const dt = Math.min(.05, (now - last) / 1000), old = pos; last = now; thTick(dt, now); if (begun && !move && (scrollY >= vh || th.p > -.5)) return; // 映像が見えていない間は休む
   if (!begun && (reel && reel.near(0) >= 0 || now > 4000)) { begun = now; at = 0; rest = 0; tabs[0].setAttribute('aria-current', 'step'); }
   if (move) {
     const m = move;
@@ -394,21 +430,26 @@ addEventListener('wheel', e => {
   e.preventDefault(); if (W.up && d < 0 && t - W.t < 220) { W.t = t; return; } W.up = false; if (a < 2) return; // 下から戻った時は、いったん手を止めるまで、前の場面へ行かない
   // 手を離したあとの「すべり」は数えない。間があいた・向きが変わった・急に強くなった時だけ、新しい1回とする
   let one = t - W.t > 200 || d !== W.d && a > 8 || a > W.avg * 2 + 20 && t - W.from > 300;
-  if (!one && !move && performance.now() - rest > 600 && a >= W.top * .9 && a > 20) one = true; // ずっと回し続けている時は、止まって見せてから次へ
+  if (!one && !move && !th.m && performance.now() - rest > 600 && a >= W.top * .9 && a > 20) one = true; // ずっと回し続けている時は、止まって見せてから次へ
   W.t = t; W.d = d; W.avg = one ? a : W.avg * .7 + a * .3; W.top = one ? a : Math.max(W.top, a); if (one) { W.from = t; slide(d); }
 }, { passive: false });
 let grab = null;
-hint.addEventListener('click', () => { if (!move) slide(1); });
+hint.addEventListener('click', () => { if (!move && !th.m) slide(1); });
 stage.addEventListener('pointerdown', e => { grab = e.isPrimary && !e.button && !e.target.closest(e.pointerType === 'touch' ? '.rail' : 'a,.rail') ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null; });
 addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse') th.mouse = [e.clientX / vw * 2 - 1, clamp(e.clientY / vh * 2 - 1, -1, 1)];
+  if (th.hold && e.pointerId === th.hold.id) { const d = (e.clientX - th.hold.x) * 5.2 / Math.min(vw, 900); th.hold.x = e.clientX; th.turn += d; th.spin = th.spin * .6 + d * .4; return; }
+  if (grab && e.pointerId === grab.id && th.at > 0 && th.at < LASTT && !th.m && Ito.ready && Math.abs(e.clientX - grab.x) > 8 && Math.abs(e.clientX - grab.x) > Math.abs(e.clientY - grab.y) * 1.2) { th.hold = { id: e.pointerId, x: e.clientX }; grab = null; hint.classList.add('off'); stage.classList.add('spin'); return; } // 左右になぞると、形が回る
   if (!grab || e.pointerId !== grab.id) return; const x = grab.x - e.clientX, y = grab.y - e.clientY, v = Math.abs(y) >= Math.abs(x) ? y : x;
+  if (th.at > 0 && Math.abs(x) > Math.abs(y)) return; // 糸の場面では、横になぞるのは「回す」だけ。次へは進めない
   if (Math.abs(v) > (e.pointerType === 'mouse' ? 50 : 32)) { grab = null; slide(Math.sign(v)); }
 });
-for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { grab = null; });
+for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { grab = null; if (th.hold) { th.hold = null; th.free = performance.now(); stage.classList.remove('spin'); } });
 const KEYS = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ' ': 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 };
 addEventListener('keydown', e => { if (e.ctrlKey || e.altKey || e.metaKey || !(e.key in KEYS) || below() || e.target.closest?.('input,textarea,button')) return; e.preventDefault(); if (e.repeat) return; const d = e.key === ' ' && e.shiftKey ? -1 : KEYS[e.key]; slide(d); });
 document.addEventListener('click', e => {
-  const a = e.target.closest('a'); if (!a || !('go' in a.dataset)) return; e.preventDefault(); if (below()) roll(0);
+  const a = e.target.closest('a'); if (a && 'ito' in a.dataset) { e.preventDefault(); if (th.at === LASTT && !th.m) thGo(+a.dataset.ito); return; }
+  if (!a || !('go' in a.dataset)) return; e.preventDefault(); if (below()) roll(0); if (th.at >= 0) thLeave();
   const k = +a.dataset.go; if (!begun || drag || e.detail && a.closest('.rail')) return; if (free) return Math.abs(STOP[k] - pos) < 3 ? go(k) : leap(k); if (k === at) return; if (!move && Math.abs(k - at) === 1) slide(k - at); else leap(k); // となりは動画で進み、遠くはすぐ飛ぶ
 });
 
@@ -416,7 +457,7 @@ $('form').onsubmit = e => {
   if (/(^|\.)junpro-japan\.com$/.test(location.hostname)) return;
   e.preventDefault(); $('note').textContent = 'これは確認用のページなので、送信されていません。';
 };
-new ResizeObserver(resize).observe(stage); resize();
+{ const ro = new ResizeObserver(() => { resize(); Ito.layout(); }); ro.observe(stage); ro.observe($('company')); ro.observe($('contact')); } resize(); document.fonts?.ready.then(() => Ito.layout());
 requestAnimationFrame(t => { last = t; tick(t); });
 window.SITE = { slide, info: () => ({ mix, lag, frame: play?.s ?? -1, live: live?.info(), free, hand, left: left(), shine, pos, at, moving: !!move, next, shown, want, narrow, tall, ...reel?.info() }) };
 }
